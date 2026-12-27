@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cq56tech.github.io/Compaq-Chan-linux/sitemap.xml
