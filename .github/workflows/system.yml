@@ -1,0 +1,54 @@
+name: LFS base system
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/system.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  system:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LFS: /mnt/lfs
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Restore chroot tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "LFS chroot tools" \
+                 --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run download "$id" --repo "$GITHUB_REPOSITORY" -n compaq-chan-chroot
+          sudo mkdir -p $LFS
+          sudo tar -C $LFS -xpf chroot.tar.xz
+          rm chroot.tar.xz
+
+      - name: Download and verify sources
+        run: |
+          sudo mkdir -p $LFS/sources
+          sudo chown "$USER" $LFS/sources
+          cd $LFS/sources
+          wget -nv https://ftp.osuosl.org/pub/lfs/lfs-packages/lfs-packages-13.1.tar
+          tar -xf lfs-packages-13.1.tar --strip-components=1
+          rm lfs-packages-13.1.tar
+          wget -nv -O md5sums https://www.linuxfromscratch.org/lfs/downloads/13.1-systemd/md5sums
+          md5sum -c md5sums
+
+      - name: Build inside chroot
+        run: sudo LFS="$LFS" bash scripts/system-host.sh
+
+      - name: Pack result
+        run: sudo tar -C $LFS --exclude=./sources -cJf system.tar.xz .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: compaq-chan-system
+          path: system.tar.xz
+          retention-days: 14
