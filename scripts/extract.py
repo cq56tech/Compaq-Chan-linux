@@ -13,19 +13,25 @@ class Book(HTMLParser):
     def __init__(self):
         super().__init__()
         self.sections = []  # [title, [blocks]]
+        self.headings = []
         self.title = None
         self.block = None
 
     def handle_starttag(self, tag, attrs):
         cls = dict(attrs).get("class") or ""
-        if re.fullmatch(r"h[1-6]", tag) and "sect1" in cls.split():
+        if re.fullmatch(r"h[1-6]", tag):
             self.title = ""
         elif tag == "pre" and "userinput" in cls.split():
             self.block = ""
 
     def handle_endtag(self, tag):
         if re.fullmatch(r"h[1-6]", tag) and self.title is not None:
-            self.sections.append([" ".join(self.title.split()), []])
+            text = " ".join(self.title.split())
+            self.headings.append(text)
+            # "8.5. Glibc" or "8.5 Glibc" starts a section; "8.5.1. ..." does not.
+            # A heading of another chapter ends chapter 8.
+            if re.match(r"(\d+\.\d+\.?\s|Chapter\s)", text):
+                self.sections.append([text, []])
             self.title = None
         elif tag == "pre" and self.block is not None:
             if self.sections:
@@ -41,9 +47,10 @@ class Book(HTMLParser):
 
 book = Book()
 book.feed(open(sys.argv[1], encoding="utf-8").read())
-chapter = [s for s in book.sections if re.match(r"8\.\d+\.", s[0]) and s[1]]
+chapter = [s for s in book.sections if re.match(r"8\.\d+\.?\s", s[0]) and s[1]]
 if len(chapter) < 60:
-    sys.exit(f"Only {len(chapter)} sections found: the book layout is not what we expected")
+    sample = [h for h in book.headings if "8" in h][:30]
+    sys.exit(f"Only {len(chapter)} sections found. Headings seen: {sample}")
 
 print("#!/bin/bash\n# Generated from the LFS book. REVIEW BEFORE RUNNING.")
 for title, blocks in chapter:
