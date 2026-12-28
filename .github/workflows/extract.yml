@@ -1,0 +1,25 @@
+name: LFS extract chapter 8
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/extract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Extract commands from the book
+        run: |
+          wget -nv -O book.html https://www.linuxfromscratch.org/lfs/downloads/13.1-systemd/LFS-BOOK-13.1-NOCHUNKS.html
+          python3 scripts/extract.py book.html > chapter8.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: compaq-chan-chapter8
+          path: chapter8.sh
