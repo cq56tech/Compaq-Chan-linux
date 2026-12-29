@@ -525,6 +525,7 @@ cat > /sources/.section.sh <<'SECTION_END'
             --enable-pc-files       \
             --with-pkg-config-libdir=/usr/lib/pkgconfig
 make
+make DESTDIR=$PWD/dest install
 sed -e 's/^#if.*XOPEN.*$/#if 1/' \
     -i dest/usr/include/curses.h
 cp --remove-destination -av dest/* /
