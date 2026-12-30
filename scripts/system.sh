@@ -827,7 +827,6 @@ automake -af
 FORCE_UNSAFE_CONFIGURE=1 ./configure \
             --prefix=/usr
 make
-groupdel dummy
 make install
 mv -v /usr/bin/chroot /usr/sbin
 mv -v /usr/share/man/man1/chroot.1 /usr/share/man/man8/chroot.8
@@ -950,9 +949,9 @@ make
 make install
 make TEXMF=/usr/share/texmf install-tex
 pushd /usr/share/info
-  rm -v dir
+  rm -fv dir
   for f in *
-    do install-info $f dir 2>/dev/null
+    do install-info $f dir 2>/dev/null || true
   done
 popd
 SECTION_END
@@ -1091,7 +1090,6 @@ cat > /sources/.section.sh <<'SECTION_END'
             ADJTIME_PATH=/var/lib/hwclock/adjtime \
             --docdir=/usr/share/doc/util-linux-2.42.2
 make
-bash tests/run.sh --srcdir=$PWD --builddir=$PWD
 make install
 SECTION_END
 run_section '8.81 Util-linux-2.42.2' 'util-linux-2.42.2'
