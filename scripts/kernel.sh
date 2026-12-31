@@ -23,7 +23,10 @@ for o in WLAN WLAN_VENDOR_RALINK WLAN_VENDOR_ATH WLAN_VENDOR_BROADCOM \
   $c --enable "$o"
 done
 $c --disable UEVENT_HELPER
+# Text console on top of the graphics driver (without it the screen stays black)
+for o in FB DRM_FBDEV_EMULATION FRAMEBUFFER_CONSOLE; do $c --enable "$o"; done
 make olddefconfig
+grep -q '^CONFIG_FRAMEBUFFER_CONSOLE=y' .config || { echo "fbcon did not get enabled"; exit 1; }
 make
 make modules_install
 cp arch/x86/boot/bzImage /boot/vmlinuz-compaqchan
