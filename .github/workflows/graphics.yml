@@ -1,0 +1,92 @@
+name: Desktop 1 graphics
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/graphics.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  graphics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LFS: /mnt/lfs
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Restore bootable system
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "LFS kernel" \
+                 --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run download "$id" --repo "$GITHUB_REPOSITORY" -n compaq-chan-bootable
+          sudo mkdir -p $LFS
+          sudo tar -C $LFS -xpf compaq-chan.tar.xz
+          rm compaq-chan.tar.xz
+
+      - name: Download sources
+        run: |
+          sudo mkdir -p $LFS/sources/blfs
+          sudo chown -R "$USER" $LFS/sources
+          cd $LFS/sources/blfs
+          get() { curl -fsSL --retry 5 -o "$1" "$2"; echo "got $1"; }
+          get mako-1.4.1.tar.gz https://files.pythonhosted.org/packages/source/M/Mako/mako-1.4.1.tar.gz
+          get pyyaml-6.0.3.tar.gz https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.3.tar.gz
+          get libxml2-2.15.3.tar.xz https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.3.tar.xz
+          get wayland-1.26.0.tar.xz https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.26.0/downloads/wayland-1.26.0.tar.xz
+          get wayland-protocols-1.49.tar.xz https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.49/downloads/wayland-protocols-1.49.tar.xz
+          get libdrm-2.4.134.tar.xz https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz
+          get mesa-26.1.7.tar.xz https://mesa.freedesktop.org/archive/mesa-26.1.7.tar.xz
+          get mtdev-1.1.7.tar.bz2 https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2
+          get libevdev-1.13.6.tar.xz https://www.freedesktop.org/software/libevdev/libevdev-1.13.6.tar.xz
+          get libinput-1.31.3.tar.gz https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.gz
+          get pixman-0.46.4.tar.gz https://www.cairographics.org/releases/pixman-0.46.4.tar.gz
+          get xkeyboard-config-2.48.tar.xz https://www.x.org/pub/individual/data/xkeyboard-config/xkeyboard-config-2.48.tar.xz
+          get libxkbcommon-1.13.2.tar.gz https://github.com/lfs-book/libxkbcommon/archive/v1.13.2/libxkbcommon-1.13.2.tar.gz
+          get libxkbcommon-1.13.2-upstream_fix-1.patch https://www.linuxfromscratch.org/patches/blfs/13.1/libxkbcommon-1.13.2-upstream_fix-1.patch
+          get hwdata-0.400.tar.gz https://github.com/vcrhonek/hwdata/archive/v0.400/hwdata-0.400.tar.gz
+          get libdisplay-info-0.3.0.tar.xz https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.3.0/downloads/libdisplay-info-0.3.0.tar.xz
+          get seatd-0.9.3.tar.gz https://github.com/kennylevinsen/seatd/archive/0.9.3/seatd-0.9.3.tar.gz
+          get wlroots-0.20.2.tar.bz2 https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.20.2/wlroots-0.20.2.tar.bz2
+          md5sum -c <<'SUMS'
+          64c593ccf6820635765a952ec5f34fbb  wayland-1.26.0.tar.xz
+          5685f769a227f2d4143d983ad07edaba  wayland-protocols-1.49.tar.xz
+          0e70607bb5c2f7ecbc411e6a2fab8b22  libdrm-2.4.134.tar.xz
+          1a3ea044abc823e2db8c6041e5adcc4f  mesa-26.1.7.tar.xz
+          b7b0123654f86ebf630a5cbedaafdece  libxml2-2.15.3.tar.xz
+          07f838f575d62c267cfc53eaf5ee739b  libxkbcommon-1.13.2.tar.gz
+          575106aff79b589abe4aff6c4bff4782  xkeyboard-config-2.48.tar.xz
+          c08173c8e1d2cc79428d931c13ffda59  pixman-0.46.4.tar.gz
+          c1cc200188d31214b88af015b1f19f7b  seatd-0.9.3.tar.gz
+          03634ea5be3d116490630c955355610c  wlroots-0.20.2.tar.bz2
+          483ed7fdf7c1e7b7375c05a62848cce7  mtdev-1.1.7.tar.bz2
+          SUMS
+
+      - name: Build inside chroot
+        run: |
+          cleanup() { for m in dev/pts dev proc sys run; do mountpoint -q $LFS/$m && sudo umount -l $LFS/$m || true; done; }
+          trap cleanup EXIT
+          sudo mkdir -p $LFS/{dev,proc,sys,run}
+          sudo mount --bind /dev $LFS/dev
+          sudo mount --bind /dev/pts $LFS/dev/pts
+          sudo mount -t proc proc $LFS/proc
+          sudo mount -t sysfs sysfs $LFS/sys
+          sudo mount -t tmpfs tmpfs $LFS/run
+          sudo install -m 755 scripts/graphics.sh $LFS/sources/graphics.sh
+          sudo chroot $LFS /usr/bin/env -i HOME=/root TERM=xterm PATH=/usr/bin:/usr/sbin \
+            LANG=en_US.UTF-8 MAKEFLAGS="-j$(nproc)" /bin/bash /sources/graphics.sh
+
+      - name: Pack result
+        run: sudo tar -C $LFS --exclude=./sources -cJf compaq-chan.tar.xz .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: compaq-chan-desktop1
+          path: compaq-chan.tar.xz
+          retention-days: 14
