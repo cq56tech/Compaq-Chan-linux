@@ -25,7 +25,9 @@ pip_install() {  # pip_install NAME-VERSION PACKAGE
 pip_install mako-1.4.1 Mako
 pip_install pyyaml-6.0.3 PyYAML
 
-step libxml2-2.15.3;            meson_install -D history=enabled -D icu=disabled
+step libxml2-2.15.3
+sed -i "/'git'/,+3d" meson.build      # BLFS: the build would otherwise require git
+meson_install -D history=enabled -D icu=disabled
 step wayland-1.26.0;            meson_install -D documentation=false -D tests=false
 step wayland-protocols-1.49;    meson_install -D tests=false
 step libdrm-2.4.134;            meson_install -D udev=true -D valgrind=disabled -D intel=disabled -D tests=false
