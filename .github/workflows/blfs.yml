@@ -1,0 +1,23 @@
+name: Desktop package list
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/blfs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/blfs.py > desktop-packages.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: desktop-packages
+          path: desktop-packages.txt
