@@ -42,7 +42,7 @@ jobs:
           get wayland-1.26.0.tar.xz https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.26.0/downloads/wayland-1.26.0.tar.xz
           get wayland-protocols-1.49.tar.xz https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.49/downloads/wayland-protocols-1.49.tar.xz
           get libdrm-2.4.134.tar.xz https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz
-          get mesa-26.1.7.tar.xz https://mesa.freedesktop.org/archive/mesa-26.1.7.tar.xz
+          get mesa-25.2.8.tar.xz https://mesa.freedesktop.org/archive/mesa-25.2.8.tar.xz
           get mtdev-1.1.7.tar.bz2 https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2
           get libevdev-1.13.6.tar.xz https://www.freedesktop.org/software/libevdev/libevdev-1.13.6.tar.xz
           get libinput-1.31.3.tar.gz https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.gz
@@ -58,7 +58,6 @@ jobs:
           64c593ccf6820635765a952ec5f34fbb  wayland-1.26.0.tar.xz
           5685f769a227f2d4143d983ad07edaba  wayland-protocols-1.49.tar.xz
           0e70607bb5c2f7ecbc411e6a2fab8b22  libdrm-2.4.134.tar.xz
-          1a3ea044abc823e2db8c6041e5adcc4f  mesa-26.1.7.tar.xz
           b7b0123654f86ebf630a5cbedaafdece  libxml2-2.15.3.tar.xz
           07f838f575d62c267cfc53eaf5ee739b  libxkbcommon-1.13.2.tar.gz
           575106aff79b589abe4aff6c4bff4782  xkeyboard-config-2.48.tar.xz
