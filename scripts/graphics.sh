@@ -31,7 +31,7 @@ meson_install -D history=enabled -D icu=disabled
 step wayland-1.26.0;            meson_install -D documentation=false -D tests=false
 step wayland-protocols-1.49;    meson_install -D tests=false
 step libdrm-2.4.134;            meson_install -D udev=true -D valgrind=disabled -D intel=disabled -D tests=false
-step mesa-26.1.7
+step mesa-25.2.8                 # 26.x needs LLVM for the GM45 driver; 25.2 does not
 meson_install -D platforms=wayland -D gallium-drivers=crocus,softpipe -D vulkan-drivers= \
   -D llvm=disabled -D glx=disabled -D egl=enabled -D gbm=enabled -D gles2=enabled \
   -D video-codecs= -D valgrind=disabled -D libunwind=disabled
